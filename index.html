@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Timer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111; color: #eee;
+           display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
+    #time { font-size: 5rem; font-variant-numeric: tabular-nums; margin: 1rem 0; }
+    button { font-size: 1rem; padding: .7rem 1.2rem; margin: .25rem; border: 0; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="mode">Focus</h1>
+    <div id="time">25:00</div>
+    <button id="toggle">Start</button>
+    <button id="reset">Reset</button>
+  </main>
+  <script>
+    const LENGTHS = { Focus: 25 * 60, Break: 5 * 60 };
+    const $ = id => document.getElementById(id);
+    let mode = 'Focus', left = LENGTHS[mode], timer = null, endsAt = 0;
+
+    function render() {
+      const m = String(Math.floor(left / 60)).padStart(2, '0');
+      const s = String(left % 60).padStart(2, '0');
+      $('time').textContent = `${m}:${s}`;
+      $('mode').textContent = mode;
+      $('toggle').textContent = timer ? 'Pause' : 'Start';
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function tick() {
+      // Use the clock, so the timer stays accurate in background tabs.
+      left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      if (left === 0) {
+        stop();
+        mode = mode === 'Focus' ? 'Break' : 'Focus';
+        left = LENGTHS[mode];
+      }
+      render();
+    }
+
+    $('toggle').onclick = () => {
+      if (timer) {
+        stop();
+      } else {
+        endsAt = Date.now() + left * 1000;
+        timer = setInterval(tick, 250);
+      }
+      render();
+    };
+
+    $('reset').onclick = () => {
+      stop();
+      left = LENGTHS[mode];
+      render();
+    };
+  </script>
+</body>
+</html>
